@@ -109,12 +109,12 @@ public final class OnnxSession {
         #if os(Windows)
         // ONNX Runtime opens a path with any letter, then turns it into the computer's own alphabet and fails where a
         // letter is not in it: a model in the folder of a user called Łukasz, for instance. So it gets the short plain
-        // name, or the model itself. A model with a second file for its weights needs the name.
+        // name, or, on a drive without short names, the model itself.
         let whole = model.path
         var path = whole
         if !whole.utf8.allSatisfy({ $0 < 128 }) {
             guard let plain = model_runtime_plain_path(whole) else {
-                try self.init(runtime, data: Data(contentsOf: model), threads: threads, optimised: optimised)
+                try self.init(runtime, data: Data(contentsOf: model), beside: model.deletingLastPathComponent(), threads: threads, optimised: optimised)
                 return
             }
             defer { free(plain) }
@@ -128,10 +128,12 @@ public final class OnnxSession {
         #endif
     }
 
-    /// A model that is already in memory. It is copied, and has to be complete in itself.
-    public convenience init(_ runtime: OnnxRuntime, data: Data, threads: Int? = nil, optimised: Bool = true) throws {
+    /// A model that is already in memory. It is copied. `beside` is the folder with its other files, where its weights
+    /// are in one of their own.
+    public convenience init(_ runtime: OnnxRuntime, data: Data, beside folder: URL? = nil, threads: Int? = nil, optimised: Bool = true) throws {
         try self.init(runtime, threads, optimised) { options, session in
-            data.withUnsafeBytes { runtime.api.CreateSessionFromArray(runtime.environment, $0.baseAddress, $0.count, options, &session) }
+            if let folder, let failed = runtime.api.AddSessionConfigEntry(options, "session.model_external_initializers_file_folder_path", folder.path) { return failed }
+            return data.withUnsafeBytes { runtime.api.CreateSessionFromArray(runtime.environment, $0.baseAddress, $0.count, options, &session) }
         }
     }
 

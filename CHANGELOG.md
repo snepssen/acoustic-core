@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+On Windows a model with its weights in a second file opens from a path with any
+letter too, also on drives without short file names. iOS is no longer built or
+tested.
+
 ## 0.3.0
 
 The first published version. 0.1.0 and 0.2.0 were steps on the way and have no tag.

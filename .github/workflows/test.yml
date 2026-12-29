@@ -41,15 +41,13 @@ jobs:
         shell: bash
         run: |
           swift --version
+          if [ "$RUNNER_OS" = Windows ]; then
+            # One place with short file names, one without. Both have to be what they are called.
+            mkdir -p /c/names/with /d/names/without
+            fsutil.exe 8dot3name set 'C:' 0; fsutil.exe 8dot3name set 'D:' 1 || true
+            fsutil.exe 8dot3name query 'C:'; fsutil.exe 8dot3name query 'D:'
+            export ACOUSTIC_CORE_TEST_FOLDERS='C:\names\with;D:\names\without'
+          fi
           swift test 2>&1 | tee test.log
           # A library that is not found would skip this test without a word.
-          [ -z "${ACOUSTIC_CORE_ONNX_LIBRARY:-}" ] || grep -q 'aModelRuns() passed' test.log
-  # swift test only builds for the computer it runs on.
-  ios:
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - run: xcodebuild build -scheme AcousticCore-Package -destination 'generic/platform=iOS' -skipMacroValidation -quiet
+          [ -z "${ACOUSTIC_CORE_ONNX_LIBRARY:-}" ] || { grep -q 'aModelRuns() passed' test.log && grep -q 'aModelInTwoFilesRunsFromAnyFolder() passed' test.log; }

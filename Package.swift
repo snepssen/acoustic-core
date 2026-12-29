@@ -14,7 +14,7 @@ import PackageDescription
 // Accelerate: elsewhere they build and hold their portable parts alone.
 let package = Package(
     name: "AcousticCore",
-    platforms: [.macOS(.v14), .iOS(.v17)],
+    platforms: [.macOS(.v14)],
     products: [
         .library(name: "AcousticSignal", targets: ["AcousticSignal"]),
         .library(name: "ModelRuntime", targets: ["ModelRuntime"]),

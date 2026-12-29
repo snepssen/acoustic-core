@@ -80,7 +80,7 @@ never enter this repository. [PROVENANCE.md](PROVENANCE.md) has the rule.
 
 ## Use
 
-macOS 14 or iOS 17. Recognition also runs on Linux and Windows.
+macOS 14 or later. Recognition also runs on Linux and Windows.
 Measuring and timing use Accelerate, so elsewhere those two modules build and
 hold their portable parts alone.
 

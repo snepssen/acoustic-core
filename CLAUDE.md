@@ -9,6 +9,6 @@ What is in a sound, and when. Comes from Protoke, lives beside it.
   for timing and `same2.py` for everything that runs a model, are in Protoke's development
   branch, because they read recordings that are not public.
 - Own check: `swift test`. It needs no model and no recordings. GitHub runs it on macOS,
-  Linux and Windows with a real ONNX Runtime, and builds for iOS.
+  Linux and Windows with a real ONNX Runtime.
 - A version is a tag on `main`, set after those checks pass.
 - Accuracy claims belong to Protoke's reports. This package changes no results.
