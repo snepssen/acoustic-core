@@ -48,6 +48,10 @@ a pronouncer, and roughly where, to some tens of milliseconds. A separated voice
 works best. Another recogniser fits if it writes IPA and has a blank, but the
 timing model was fitted to this one.
 
+`SequenceSearch` comes before that when nothing is known of the place: it finds a
+long known sequence, such as a line or a scene, in what the recogniser heard, and
+leaves out what was not said.
+
 Every start says how it was found: `measured` (a change is heard there),
 `inferred` (the sounds around it place it) or `interpolated` (only usual lengths
 do, so don't show it as heard). `near` is the chance that it is within 30 ms.
