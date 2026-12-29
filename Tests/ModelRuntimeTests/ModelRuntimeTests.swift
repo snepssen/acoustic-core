@@ -11,7 +11,7 @@ struct ModelRuntimeTests {
     /// `ACOUSTIC_CORE_ONNX_LIBRARY` names a library to try for real. The model adds a number to itself.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["ACOUSTIC_CORE_ONNX_LIBRARY"] != nil)) func aModelRuns() throws {
         let runtime = try OnnxRuntime(library: URL(fileURLWithPath: ProcessInfo.processInfo.environment["ACOUSTIC_CORE_ONNX_LIBRARY"]!))
-        // A Polish letter and a space: such a path has to work on every system.
+        // A Polish letter and a space: such a name has to work on every system.
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("dobbel ż \(UUID().uuidString).onnx")
         defer { try? FileManager.default.removeItem(at: file) }
         try Self.doubling.write(to: file)
@@ -28,14 +28,14 @@ struct ModelRuntimeTests {
         #expect(throws: OnnxError.self) { try OnnxSession(runtime, model: file) }
     }
 
-    /// Weights in a file of their own, in folders with letters many computers do not have in their alphabet. On Windows
+    /// Weights in a file of their own, in folders and under names with letters many computers do not have. On Windows
     /// `ACOUSTIC_CORE_TEST_FOLDERS` adds drives with and without short names, separated by semicolons.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["ACOUSTIC_CORE_ONNX_LIBRARY"] != nil)) func aModelInTwoFilesRunsFromAnyFolder() throws {
         let environment = ProcessInfo.processInfo.environment, runtime = try OnnxRuntime(library: URL(fileURLWithPath: environment["ACOUSTIC_CORE_ONNX_LIBRARY"]!))
         let places = [FileManager.default.temporaryDirectory] + (environment["ACOUSTIC_CORE_TEST_FOLDERS"] ?? "").split(separator: ";").map { URL(fileURLWithPath: String($0)) }
         for place in places {
-            for name in ["plain", "Łukasz żółć", "音楽 🎵"] {
-                let folder = place.appendingPathComponent(UUID().uuidString).appendingPathComponent(name), model = folder.appendingPathComponent("model.onnx")
+            for (name, file) in [("plain", "model"), ("Łukasz żółć", "model"), ("plain", "żółć"), ("音楽 🎵", "音 ż")] {
+                let folder = place.appendingPathComponent(UUID().uuidString).appendingPathComponent(name), model = folder.appendingPathComponent(file + ".onnx")
                 defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 try Self.adding.write(to: model)
@@ -45,7 +45,7 @@ struct ModelRuntimeTests {
                         let session = try way == "path" ? OnnxSession(runtime, model: model) : OnnxSession(runtime, data: Self.adding, beside: folder)
                         let y = try session.run([("x", Tensor(runtime, [1, 2, 3, 4] as [Float], shape: [2, 2]))], outputs: ["y"])[0]
                         #expect(try y.withElements(Float.self) { Array($0) } == [11, 22, 33, 44])
-                    } catch { Issue.record("\(way), \(name), \(place.path): \(error.localizedDescription)") }
+                    } catch { Issue.record("\(way), \(name)/\(file), \(place.path): \(error.localizedDescription)") }
                 }
             }
         }

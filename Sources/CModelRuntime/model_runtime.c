@@ -6,6 +6,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdlib.h>
+#include <wchar.h>
 
 // Long enough for any path Windows accepts. The caller frees it.
 static wchar_t *wide(const char *text) {
@@ -43,11 +44,11 @@ char *model_runtime_plain_path(const char *path) {
     DWORD size = name ? GetShortPathNameW(name, NULL, 0) : 0;
     wchar_t *found = size ? malloc(size * sizeof(wchar_t)) : NULL;
     char *result = NULL;
-    if (found && GetShortPathNameW(name, found, size) == size - 1 && (result = malloc(size))) {
-        for (DWORD i = 0; i < size; i++) {
-            if (found[i] > 127) { free(result); result = NULL; break; }
-            result[i] = (char)found[i];
-        }
+    if (found && GetShortPathNameW(name, found, size) == size - 1) {
+        const wchar_t *file = wcsrchr(found, L'\\');
+        for (file = file ? file + 1 : found; *file && *file < 128; file++) {}
+        int bytes = *file ? 0 : WideCharToMultiByte(CP_UTF8, 0, found, -1, NULL, 0, NULL, NULL);
+        if (bytes > 0 && (result = malloc((size_t)bytes))) WideCharToMultiByte(CP_UTF8, 0, found, -1, result, bytes, NULL, NULL);
     }
     free(found);
     free(name);

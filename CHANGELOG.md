@@ -1,10 +1,16 @@
 # Changelog
 
+## 0.3.2
+
+The workaround of 0.3.0 and 0.3.1 now applies only where it is needed. ONNX
+Runtime on Windows opens a model from any folder. It fails when the file's own
+name has a letter outside the computer's alphabet. The notes to those versions
+said "path", which was wrong.
+
 ## 0.3.1
 
-On Windows a model with its weights in a second file opens from a path with any
-letter too, also on drives without short file names. iOS is no longer built or
-tested.
+On Windows a model with its weights in a second file opens under any name too,
+also on drives without short file names. iOS is no longer built or tested.
 
 ## 0.3.0
 
@@ -13,7 +19,7 @@ The first published version. 0.1.0 and 0.2.0 were steps on the way and have no t
 `PhonemeRecognition` and `ModelRuntime`. Phonemes from a recording at 16 kHz, in
 windows that join without a seam, and the loader for ONNX Runtime under it.
 On Windows a model
-opens from a path with any letter in it, which ONNX Runtime alone does not manage.
+opens under any file name, which ONNX Runtime alone does not manage.
 Protoke's phonemes, lyrics model, speech recognition and vocal separation run on
 it. `Posteriors` moved to `AcousticSignal`; `SoundTiming` still offers it.
 

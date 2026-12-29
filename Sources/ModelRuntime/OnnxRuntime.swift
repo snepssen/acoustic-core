@@ -107,12 +107,12 @@ public final class OnnxSession {
     /// the model's operations run exactly as they were saved.
     public convenience init(_ runtime: OnnxRuntime, model: URL, threads: Int? = nil, optimised: Bool = true) throws {
         #if os(Windows)
-        // ONNX Runtime opens a path with any letter, then turns it into the computer's own alphabet and fails where a
-        // letter is not in it: a model in the folder of a user called Łukasz, for instance. So it gets the short plain
-        // name, or, on a drive without short names, the model itself.
+        // ONNX Runtime opens any folder, but turns the file's own name into the computer's alphabet and fails where a
+        // letter is not in it: "żółć.onnx" on most computers. Such a file goes in by its short plain name, or, on a
+        // drive without short names, from memory.
         let whole = model.path
         var path = whole
-        if !whole.utf8.allSatisfy({ $0 < 128 }) {
+        if !model.lastPathComponent.utf8.allSatisfy({ $0 < 128 }) {
             guard let plain = model_runtime_plain_path(whole) else {
                 try self.init(runtime, data: Data(contentsOf: model), beside: model.deletingLastPathComponent(), threads: threads, optimised: optimised)
                 return
