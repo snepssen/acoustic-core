@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.4.0
 
 `SequenceSearch`. Which part of a recording belongs to which sound of a long known
 sequence, and how a pronounced word is cut into the recogniser's own sounds. The

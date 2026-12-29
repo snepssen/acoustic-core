@@ -75,7 +75,7 @@ fetches the files and compares their checksums.
 | File | Size | Licence | From |
 |---|---|---|---|
 | ONNX Runtime, 1.24 or later | about 30 MB | MIT, Microsoft | [Releases](https://github.com/microsoft/onnxruntime/releases) |
-| `model_quantized.onnx` and `vocab.json` | 318 MB | Apache-2.0, Meta | [onnx-community](https://huggingface.co/onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX). Checksums are in `PhonemeRecogniser` |
+| `model_quantized.onnx` and `vocab.json` | 318 MB | Apache-2.0, Meta | [onnx-community](https://huggingface.co/onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX), at the revision in `PhonemeRecogniser`, and the vocabulary from [facebook](https://huggingface.co/facebook/wav2vec2-lv-60-espeak-cv-ft). Checksums are in `PhonemeRecogniser` |
 | `word-sounds.json` | 0.8 MB | MIT | [Protoke](https://github.com/snepssen/protoke/releases/tag/sound-timing-1.0.0), with its sources and credits. It learned from NB Tale, VocalSet and generated voices |
 
 **Nothing else belongs here.** Protoke's older experimental pilot learned from
@@ -89,7 +89,7 @@ Measuring and timing use Accelerate, so elsewhere those two modules build and
 hold their portable parts alone.
 
 ```swift
-.package(url: "https://github.com/snepssen/acoustic-core", from: "0.3.0"),
+.package(url: "https://github.com/snepssen/acoustic-core", from: "0.4.0"),
 .product(name: "SoundTiming", package: "acoustic-core"),
 ```
 

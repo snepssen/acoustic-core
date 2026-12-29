@@ -9,7 +9,7 @@ is not all public.
 | 0.1.0 | Measurements and pitch | `ProtokeAcoustics/Pilot{Features,FFT,Pitch}` | Done. The pilot keeps its own copy, because its helper is qualified byte for byte |
 | 0.2.0 | Timing of known sounds | `ProtokeAcoustics/WordSounds*` | Done. Spelling, syllables and display stayed in Protoke |
 | 0.3.0 | The phoneme recogniser and its runtime | `AcousticWindowRunner`, `NativeONNXPhonemeModel`, `ProtokeOnnx`, `COnnxRuntime` | Done. Reading files, checksums, saved answers and the Core ML route stayed in Protoke. Another tool now needs nothing from Protoke |
-| 0.4.0 | Search for a known sequence | `ProtokePhonetics/SequenceAlignment` | On the branch `sequence`. A subtitle timer uses it. Protoke still has its own copy, to be compared and dropped |
+| 0.4.0 | Search for a known sequence | `ProtokePhonetics/SequenceAlignment` | Done. A subtitle timer uses it. Protoke still has its own copy, to be compared and dropped |
 | 0.5.0 | Spectrogram and voice channels | `Spectrogram`, `ChannelAnalyser` | They read files through Protoke's decoder, and run on Linux and Windows too |
 | 0.6.0 | Reading and resampling sound | `ProtokeAudio` | |
 | later | Spectral microscope | Research | It loads a model that may not be passed on, and opens eight fixed songs. It needs the free model and any file |
