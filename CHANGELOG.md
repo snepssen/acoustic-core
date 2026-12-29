@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+`SequenceSearch`. Which part of a recording belongs to which sound of a long known
+sequence, and how a pronounced word is cut into the recogniser's own sounds. The
+search is Protoke's `SequenceAligner`, without its lyrics.
+
 ## 0.3.2
 
 The workaround of 0.3.0 and 0.3.1 now applies only where it is needed. ONNX
