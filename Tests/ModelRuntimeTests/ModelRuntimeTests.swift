@@ -40,9 +40,10 @@ struct ModelRuntimeTests {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 try Self.adding.write(to: model)
                 try [Float]([10, 20, 30, 40]).withUnsafeBytes { try Data($0).write(to: folder.appendingPathComponent("weights.bin")) }
-                for (way, open) in [("path", { try OnnxSession(runtime, model: model) }), ("memory", { try OnnxSession(runtime, data: Self.adding, beside: folder) })] {
+                for way in ["path", "memory"] {
                     do {
-                        let y = try open().run([("x", Tensor(runtime, [1, 2, 3, 4] as [Float], shape: [2, 2]))], outputs: ["y"])[0]
+                        let session = try way == "path" ? OnnxSession(runtime, model: model) : OnnxSession(runtime, data: Self.adding, beside: folder)
+                        let y = try session.run([("x", Tensor(runtime, [1, 2, 3, 4] as [Float], shape: [2, 2]))], outputs: ["y"])[0]
                         #expect(try y.withElements(Float.self) { Array($0) } == [11, 22, 33, 44])
                     } catch { Issue.record("\(way), \(name), \(place.path): \(error.localizedDescription)") }
                 }
@@ -55,13 +56,24 @@ struct ModelRuntimeTests {
 
     /// A graph with one node on 2 × 2 floats, as ONNX writes it.
     private static func model(_ inputs: [String], weights: [UInt8] = []) -> Data {
-        func value(_ name: String) -> [UInt8] {
-            let side = field(1, [1 << 3, 2]), type = field(1, [1 << 3, 1] + field(2, side + side))
-            return text(1, name) + field(2, type)
-        }
-        let node = inputs.flatMap { text(1, $0) } + text(2, "y") + text(4, "Add")
-        let graph = field(1, node) + text(2, "g") + weights + field(11, value("x")) + field(12, value("y"))
-        return Data([1 << 3, 8, 7 << 3 | 2] + length(graph.count) + graph + field(8, [2 << 3, 13]))
+        let side: [UInt8] = field(1, [1 << 3, 2])
+        var tensor: [UInt8] = [1 << 3, 1]
+        tensor += field(2, side + side)
+        let type: [UInt8] = field(2, field(1, tensor))
+        var graph: [UInt8] = []
+        var node: [UInt8] = inputs.flatMap { text(1, $0) }
+        node += text(2, "y")
+        node += text(4, "Add")
+        graph += field(1, node)
+        graph += text(2, "g")
+        graph += weights
+        graph += field(11, text(1, "x") + type)
+        graph += field(12, text(1, "y") + type)
+        var model: [UInt8] = [1 << 3, 8, 7 << 3 | 2]
+        model += length(graph.count)
+        model += graph
+        model += field(8, [2 << 3, 13])
+        return Data(model)
     }
 
     private static func length(_ count: Int) -> [UInt8] { count < 128 ? [UInt8(count)] : [UInt8(count & 127 | 128), UInt8(count >> 7)] }
@@ -71,7 +83,11 @@ struct ModelRuntimeTests {
 
     /// y = x + w, with w in weights.bin
     private static var adding: Data {
-        let where_ = field(13, text(1, "location") + text(2, "weights.bin")) + field(13, text(1, "length") + text(2, "16"))
-        return model(["x", "w"], weights: field(5, [1 << 3, 2, 1 << 3, 2, 2 << 3, 1] + text(8, "w") + where_ + [14 << 3, 1]))
+        var weights: [UInt8] = [1 << 3, 2, 1 << 3, 2, 2 << 3, 1]
+        weights += text(8, "w")
+        weights += field(13, text(1, "location") + text(2, "weights.bin"))
+        weights += field(13, text(1, "length") + text(2, "16"))
+        weights += [14 << 3, 1]
+        return model(["x", "w"], weights: field(5, weights))
     }
 }
