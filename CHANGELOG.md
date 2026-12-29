@@ -4,6 +4,8 @@
 
 `PhonemeRecognition` and `ModelRuntime`. Phonemes from a recording at 16 kHz, in
 windows that join without a seam, and the loader for ONNX Runtime under it.
+On Windows a model
+opens from a path with any letter in it, which ONNX Runtime alone does not manage.
 Protoke's phonemes, lyrics model, speech recognition and vocal separation run on
 it. `Posteriors` moved to `AcousticSignal`; `SoundTiming` still offers it.
 

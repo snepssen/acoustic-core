@@ -105,18 +105,44 @@ public final class OnnxSession {
 
     /// `threads` of nil leaves the choice to the runtime. Without `optimised`
     /// the model's operations run exactly as they were saved.
-    public init(_ runtime: OnnxRuntime, model: URL, threads: Int? = nil, optimised: Bool = true) throws {
+    public convenience init(_ runtime: OnnxRuntime, model: URL, threads: Int? = nil, optimised: Bool = true) throws {
+        #if os(Windows)
+        // ONNX Runtime opens a path with any letter, then turns it into the computer's own alphabet and fails where a
+        // letter is not in it: a model in the folder of a user called Łukasz, for instance. So it gets the short plain
+        // name, or the model itself. A model with a second file for its weights needs the name.
+        let whole = model.path
+        var path = whole
+        if !whole.utf8.allSatisfy({ $0 < 128 }) {
+            guard let plain = model_runtime_plain_path(whole) else {
+                try self.init(runtime, data: Data(contentsOf: model), threads: threads, optimised: optimised)
+                return
+            }
+            defer { free(plain) }
+            path = String(cString: plain)
+        }
+        try self.init(runtime, threads, optimised) { options, session in
+            path.withCString(encodedAs: UTF16.self) { runtime.api.CreateSession(runtime.environment, $0, options, &session) }
+        }
+        #else
+        try self.init(runtime, threads, optimised) { runtime.api.CreateSession(runtime.environment, model.path, $0, &$1) }
+        #endif
+    }
+
+    /// A model that is already in memory. It is copied, and has to be complete in itself.
+    public convenience init(_ runtime: OnnxRuntime, data: Data, threads: Int? = nil, optimised: Bool = true) throws {
+        try self.init(runtime, threads, optimised) { options, session in
+            data.withUnsafeBytes { runtime.api.CreateSessionFromArray(runtime.environment, $0.baseAddress, $0.count, options, &session) }
+        }
+    }
+
+    private init(_ runtime: OnnxRuntime, _ threads: Int?, _ optimised: Bool, open: (OpaquePointer?, inout OpaquePointer?) -> OpaquePointer?) throws {
         self.runtime = runtime
         var options: OpaquePointer?
         try runtime.check(runtime.api.CreateSessionOptions(&options))
         defer { runtime.api.ReleaseSessionOptions(options) }
         if let threads { try runtime.check(runtime.api.SetIntraOpNumThreads(options, Int32(threads))) }
         try runtime.check(runtime.api.SetSessionGraphOptimizationLevel(options, optimised ? ORT_ENABLE_ALL : ORT_DISABLE_ALL))
-        #if os(Windows)
-        try model.path.withCString(encodedAs: UTF16.self) { try runtime.check(runtime.api.CreateSession(runtime.environment, $0, options, &session)) }
-        #else
-        try runtime.check(runtime.api.CreateSession(runtime.environment, model.path, options, &session))
-        #endif
+        try runtime.check(open(options, &session))
     }
 
     deinit { if let session { runtime.api.ReleaseSession(session) } }
@@ -155,7 +181,7 @@ public final class OnnxSession {
             try runtime.check(runtime.api.AddRunConfigEntry(options, "memory.enable_memory_arena_shrinkage", "cpu:0"))
         }
         defer { if let options { runtime.api.ReleaseRunOptions(options) } }
-        let inputNames = inputs.map { strdup($0.0) }, outputNames = outputs.map { strdup($0) }
+        let inputNames = inputs.map { copy($0.0) }, outputNames = outputs.map(copy)
         defer { (inputNames + outputNames).forEach { free($0) } }
         let values = inputs.map { Optional($0.1.value) }
         var results = [OpaquePointer?](repeating: nil, count: outputs.count)
@@ -168,4 +194,12 @@ public final class OnnxSession {
             return try Tensor(runtime: runtime, owned: value)
         }
     }
+}
+
+private func copy(_ text: String) -> UnsafeMutablePointer<CChar>? {
+    #if os(Windows)
+    _strdup(text)
+    #else
+    strdup(text)
+    #endif
 }

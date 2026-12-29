@@ -11,14 +11,16 @@ struct ModelRuntimeTests {
     /// `ACOUSTIC_CORE_ONNX_LIBRARY` names a library to try for real. The model adds a number to itself.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["ACOUSTIC_CORE_ONNX_LIBRARY"] != nil)) func aModelRuns() throws {
         let runtime = try OnnxRuntime(library: URL(fileURLWithPath: ProcessInfo.processInfo.environment["ACOUSTIC_CORE_ONNX_LIBRARY"]!))
-        // Dots over letters, and a space: the path has to survive on every system.
+        // A Polish letter and a space: such a path has to work on every system.
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("dobbel ż \(UUID().uuidString).onnx")
         defer { try? FileManager.default.removeItem(at: file) }
         try Self.doubling.write(to: file)
         let session = try OnnxSession(runtime, model: file, threads: 1)
-        #expect(try session.inputShape("x") == [2, 2])
-        let y = try session.run([("x", Tensor(runtime, [1, 2.5, -3, 0] as [Float], shape: [2, 2]))], outputs: ["y"])[0]
-        #expect(try y.shape == [2, 2] && y.withElements(Float.self) { Array($0) } == [2, 5, -6, 0])
+        for session in [session, try OnnxSession(runtime, data: Self.doubling)] {
+            #expect(try session.inputShape("x") == [2, 2])
+            let y = try session.run([("x", Tensor(runtime, [1, 2.5, -3, 0] as [Float], shape: [2, 2]))], outputs: ["y"])[0]
+            #expect(try y.shape == [2, 2] && y.withElements(Float.self) { Array($0) } == [2, 5, -6, 0])
+        }
         #expect(throws: OnnxError.self) { try Tensor(runtime, [1] as [Float], shape: [2]) }
         #expect(throws: OnnxError.self) { try Tensor(runtime, ["a"], shape: [1]) }
         #expect(throws: OnnxError.self) { try session.inputShape("z") }

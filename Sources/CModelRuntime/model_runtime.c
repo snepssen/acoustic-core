@@ -37,6 +37,22 @@ static void *library(const char *path, const char **error) {
 }
 
 static void *symbol(void *library, const char *name) { return (void *)GetProcAddress((HMODULE)library, name); }
+
+char *model_runtime_plain_path(const char *path) {
+    wchar_t *name = wide(path);
+    DWORD size = name ? GetShortPathNameW(name, NULL, 0) : 0;
+    wchar_t *found = size ? malloc(size * sizeof(wchar_t)) : NULL;
+    char *result = NULL;
+    if (found && GetShortPathNameW(name, found, size) == size - 1 && (result = malloc(size))) {
+        for (DWORD i = 0; i < size; i++) {
+            if (found[i] > 127) { free(result); result = NULL; break; }
+            result[i] = (char)found[i];
+        }
+    }
+    free(found);
+    free(name);
+    return result;
+}
 #else
 #include <dlfcn.h>
 
