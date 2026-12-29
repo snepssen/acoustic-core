@@ -15,9 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: macos-arm64, runner: macos-latest }
+          - { target: macos-arm64, runner: macos-26 }
+          - { target: macos-x64, runner: macos-26-intel }
           - { target: linux-x64, runner: ubuntu-24.04 }
-          - { target: windows-x64, runner: windows-latest }
+          - { target: windows-x64, runner: windows-2025 }
     name: ${{ matrix.target }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
@@ -29,8 +30,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: scripts/install_swift_windows.ps1
-      # The tests then open the real library and run a tiny model through it.
+      # The tests then open the real library and run a tiny model through it. Microsoft has none for Intel Macs.
       - name: ONNX Runtime
+        if: matrix.target != 'macos-x64'
         shell: bash
         env:
           TARGET: ${{ matrix.target }}
@@ -41,10 +43,10 @@ jobs:
           swift --version
           swift test 2>&1 | tee test.log
           # A library that is not found would skip this test without a word.
-          grep -q 'aModelRuns() passed' test.log
+          [ -z "${ACOUSTIC_CORE_ONNX_LIBRARY:-}" ] || grep -q 'aModelRuns() passed' test.log
   # swift test only builds for the computer it runs on.
   ios:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
