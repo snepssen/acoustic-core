@@ -2,26 +2,52 @@ name: test
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   test:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: macos-arm64, runner: macos-latest }
+          - { target: linux-x64, runner: ubuntu-24.04 }
+          - { target: windows-x64, runner: windows-latest }
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - run: swift test
-  # Elsewhere only the portable parts exist, and they have to keep building.
-  linux:
-    runs-on: ubuntu-latest
-    container: swift:6.2
-    steps:
-      - uses: actions/checkout@v4
-      - run: swift test
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Swift for Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: scripts/install_swift_windows.ps1
+      # The tests then open the real library and run a tiny model through it.
+      - name: ONNX Runtime
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: echo "ACOUSTIC_CORE_ONNX_LIBRARY=$($(command -v python3 || command -v python) scripts/fetch_onnxruntime.py "$TARGET" "$RUNNER_TEMP/onnxruntime")" >> "$GITHUB_ENV"
+      - name: Tests
+        shell: bash
+        run: |
+          swift --version
+          swift test 2>&1 | tee test.log
+          # A library that is not found would skip this test without a word.
+          grep -q 'aModelRuns() passed' test.log
+  # swift test only builds for the computer it runs on.
   ios:
     runs-on: macos-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - run: xcodebuild build -scheme AcousticCore-Package -destination 'generic/platform=iOS' -skipMacroValidation -quiet

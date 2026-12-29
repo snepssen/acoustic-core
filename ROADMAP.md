@@ -1,7 +1,8 @@
 # What moves here next
 
 A piece moves when Protoke's results are the same with it here as with it there.
-Until then it stays where it is. Paths are in Protoke.
+Until then it stays where it is. Names are Protoke's, some from its research, which
+is not all public.
 
 | Version | Piece | From | What has to be solved |
 |---|---|---|---|
@@ -10,9 +11,9 @@ Until then it stays where it is. Paths are in Protoke.
 | 0.3.0 | The phoneme recogniser and its runtime | `AcousticWindowRunner`, `NativeONNXPhonemeModel`, `ProtokeOnnx`, `COnnxRuntime` | Done. Reading files, checksums, saved answers and the Core ML route stayed in Protoke. Another tool now needs nothing from Protoke |
 | 0.4.0 | Spectrogram and voice channels | `Spectrogram`, `ChannelAnalyser` | They read files through Protoke's decoder, and run on Linux and Windows too |
 | 0.5.0 | Reading and resampling sound | `ProtokeAudio` | |
-| later | Spectral microscope | `research/e9` | It loads a model that may not be passed on, and opens eight fixed songs. It needs the free model and any file |
-| later | Marking page | `research/e13`, `scripts/word_sounds_annotation.html` | One page out of two |
-| later | Training and scoring | `research/e36` to `e49` | Provenance checks have to come along |
+| later | Spectral microscope | Research | It loads a model that may not be passed on, and opens eight fixed songs. It needs the free model and any file |
+| later | Page for marking sounds by ear | Research | One page out of two |
+| later | Training and scoring | Research | Provenance checks have to come along |
 
 A second tool, such as subtitle timing, should come before 0.4.0. It shows whether
 the cut is in the right place. It needs a pronouncer from text to IPA, which is

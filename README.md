@@ -80,12 +80,12 @@ never enter this repository. [PROVENANCE.md](PROVENANCE.md) has the rule.
 
 ## Use
 
-macOS 14 or iOS 17. Recognition also runs on Linux and is written for Windows.
+macOS 14 or iOS 17. Recognition also runs on Linux and Windows.
 Measuring and timing use Accelerate, so elsewhere those two modules build and
 hold their portable parts alone.
 
 ```swift
-.package(path: "../acoustic-core"),
+.package(url: "https://github.com/snepssen/acoustic-core", from: "0.3.0"),
 .product(name: "SoundTiming", package: "acoustic-core"),
 ```
 

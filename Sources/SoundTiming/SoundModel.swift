@@ -12,7 +12,7 @@ public struct SoundModel: Decodable, Sendable {
         public var errorDescription: String? { "The model for sounds inside words is missing or not the expected one." }
     }
 
-    /// The first form judges a cut by the alignment alone (E45). The second also asks the recogniser about each sound (E49).
+    /// The first form judges a cut by the alignment alone. The second also asks the recogniser about each sound.
     public static let schemas = ["protoke.word-sounds-model/1", "protoke.word-sounds-model/2"]
 
     struct Reader: Decodable, Sendable { let mean: [Double], scale: [Double], weights: [[Double]], bias: [Double] }
