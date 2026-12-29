@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+`PhonemeRecognition` and `ModelRuntime`. Phonemes from a recording at 16 kHz, in
+windows that join without a seam, and the loader for ONNX Runtime under it.
+Protoke's phonemes, lyrics model, speech recognition and vocal separation run on
+it. `Posteriors` moved to `AcousticSignal`; `SoundTiming` still offers it.
+
 ## 0.2.0
 
 `SoundTiming`. Where each sound of a known sequence starts and ends inside a

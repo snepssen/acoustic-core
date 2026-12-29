@@ -17,13 +17,25 @@ sounds inside a sung word.
 - `PitchTrack`: the melody of one voice, 55 to 1140 Hz, every 10 ms.
 - `RealTransform` and `AnyLengthTransform`: the transforms under them.
 
+**`PhonemeRecognition`**, for 0.3.0. Which phonemes are heard when: 391 IPA
+labels, a row every 20 ms, on the processor. Long recordings go through in
+16-second windows that join without a seam. `ModelRuntime` under it opens the
+ONNX Runtime library an app names and runs a model with it.
+
 **`SoundTiming`**, for 0.2.0. Where known sounds are, and how sure that is.
 
 ```swift
+import AcousticSignal
+import ModelRuntime
+import PhonemeRecognition
 import SoundTiming
 
-let model = try SoundModel.load(file)                    // word-sounds.json
-let timer = try SoundTimer(model: model, pcm: samples, rate: 48_000, phonemes: heard)
+// voice16 and voice48 are the same recording at 16 and 48 kHz, one channel each
+let recogniser = try PhonemeRecogniser(OnnxRuntime(library: library), model: phonemeModel, vocabulary: vocabulary)
+let heard = try recogniser.listen(Recording(samples: voice16))
+
+let model = try SoundModel.load(timingModel)
+let timer = try SoundTimer(model: model, pcm: voice48, rate: 48_000, phonemes: heard)
 
 let sounds = ["s", "n", "oʊ"].compactMap { ipa in model.kind(ipa).map { (ipa: ipa, kind: $0) } }
 for sound in timer.time(sounds, from: 12.40, to: 12.95)?.sounds ?? [] {
@@ -31,14 +43,10 @@ for sound in timer.time(sounds, from: 12.40, to: 12.95)?.sounds ?? [] {
 }
 ```
 
-You give it four things:
-
-1. **The recording**, one channel at its own rate. A separated voice is best.
-2. **What a phoneme recogniser heard in it** (`Posteriors`). Any one that writes
-   IPA and has a blank fits the interface. The model was fitted to
-   `wav2vec2-lv-60-espeak-cv-ft` at 20 ms, so others need their own check.
-3. **Which sounds to look for**, in order, from a dictionary or a pronouncer.
-4. **Roughly where**, to some tens of milliseconds.
+The timer needs to know which sounds to look for, in order, from a dictionary or
+a pronouncer, and roughly where, to some tens of milliseconds. A separated voice
+works best. Another recogniser fits if it writes IPA and has a blank, but the
+timing model was fitted to this one.
 
 Every start says how it was found: `measured` (a change is heard there),
 `inferred` (the sounds around it place it) or `interpolated` (only usual lengths
@@ -55,12 +63,16 @@ missed words, breaths, laughs, effects. It gives them a time and no name.
 - It hears only what the recogniser and the measurements hear. A smooth glide
   between two vowels has no clear edge, and it says so with a low `near`.
 
-## The model
+## What you need beside it
 
-`word-sounds.json` (0.8 MB, MIT) is
-[published with Protoke](https://github.com/snepssen/protoke/releases/tag/sound-timing-1.0.0),
-with its sources and credits. It is not in this repository, and an app should check
-its checksum. It learned from NB Tale, VocalSet and generated voices.
+Nothing below is in this repository, and nothing is downloaded by it. An app
+fetches the files and compares their checksums.
+
+| File | Size | Licence | From |
+|---|---|---|---|
+| ONNX Runtime, 1.24 or later | about 30 MB | MIT, Microsoft | [Releases](https://github.com/microsoft/onnxruntime/releases) |
+| `model_quantized.onnx` and `vocab.json` | 318 MB | Apache-2.0, Meta | [onnx-community](https://huggingface.co/onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX). Checksums are in `PhonemeRecogniser` |
+| `word-sounds.json` | 0.8 MB | MIT | [Protoke](https://github.com/snepssen/protoke/releases/tag/sound-timing-1.0.0), with its sources and credits. It learned from NB Tale, VocalSet and generated voices |
 
 **Nothing else belongs here.** Protoke's older experimental pilot learned from
 recordings that may not be passed on. Its models, and anything made from them,
@@ -68,15 +80,17 @@ never enter this repository. [PROVENANCE.md](PROVENANCE.md) has the rule.
 
 ## Use
 
-macOS 14 or iOS 17. On other systems both modules build and hold the portable
-parts alone, because the measurements use Accelerate.
+macOS 14 or iOS 17. Recognition also runs on Linux and is written for Windows.
+Measuring and timing use Accelerate, so elsewhere those two modules build and
+hold their portable parts alone.
 
 ```swift
 .package(path: "../acoustic-core"),
 .product(name: "SoundTiming", package: "acoustic-core"),
 ```
 
-`swift test` needs no model and no recordings.
+`swift test` needs no model and no recordings. With `ACOUSTIC_CORE_ONNX_LIBRARY`
+naming a library, it also runs a tiny model through it.
 
 ## Next
 
@@ -84,4 +98,5 @@ One piece at a time, each with its own version. See [ROADMAP.md](ROADMAP.md).
 
 ## Licence
 
-MIT, copyright 2026 snepssen. See [LICENSE](LICENSE).
+MIT, copyright 2026 snepssen. See [LICENSE](LICENSE). The two ONNX Runtime headers
+in `Sources/CModelRuntime` are Microsoft's, also MIT.

@@ -7,15 +7,16 @@ Until then it stays where it is. Paths are in Protoke.
 |---|---|---|---|
 | 0.1.0 | Measurements and pitch | `ProtokeAcoustics/Pilot{Features,FFT,Pitch}` | Done. The pilot keeps its own copy, because its helper is qualified byte for byte |
 | 0.2.0 | Timing of known sounds | `ProtokeAcoustics/WordSounds*` | Done. Spelling, syllables and display stayed in Protoke |
-| 0.3.0 | The phoneme recogniser | `AcousticWindowRunner`, `NativeONNXPhonemeModel`, `ProtokeOnnx`, `COnnxRuntime` | Protoke's speech recognition and vocal separation use the same runtime loader. After this, another tool needs nothing from Protoke |
+| 0.3.0 | The phoneme recogniser and its runtime | `AcousticWindowRunner`, `NativeONNXPhonemeModel`, `ProtokeOnnx`, `COnnxRuntime` | Done. Reading files, checksums, saved answers and the Core ML route stayed in Protoke. Another tool now needs nothing from Protoke |
 | 0.4.0 | Spectrogram and voice channels | `Spectrogram`, `ChannelAnalyser` | They read files through Protoke's decoder, and run on Linux and Windows too |
 | 0.5.0 | Reading and resampling sound | `ProtokeAudio` | |
 | later | Spectral microscope | `research/e9` | It loads a model that may not be passed on, and opens eight fixed songs. It needs the free model and any file |
 | later | Marking page | `research/e13`, `scripts/word_sounds_annotation.html` | One page out of two |
 | later | Training and scoring | `research/e36` to `e49` | Provenance checks have to come along |
 
-A second tool, such as subtitle timing, should come right after 0.3.0. It shows
-whether the cut is in the right place.
+A second tool, such as subtitle timing, should come before 0.4.0. It shows whether
+the cut is in the right place. It needs a pronouncer from text to IPA, which is
+voice-core's work, not this package's.
 
 ## Open questions about the hearing itself
 

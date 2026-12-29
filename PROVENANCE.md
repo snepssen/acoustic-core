@@ -1,7 +1,9 @@
 # What may be in this repository
 
-**Code** written for Protoke under the MIT licence. The two modules came from
+**Code** written for Protoke under the MIT licence. The modules came from
 Protoke commit `5878ff0` on 29 December 2026.
+
+**ONNX Runtime's two C headers**, version 1.24.2, unchanged, MIT, Microsoft.
 
 **No models and no recordings.** Tests make their own sounds from equations.
 
