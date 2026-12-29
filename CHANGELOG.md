@@ -2,6 +2,8 @@
 
 ## 0.3.0
 
+The first published version. 0.1.0 and 0.2.0 were steps on the way and have no tag.
+
 `PhonemeRecognition` and `ModelRuntime`. Phonemes from a recording at 16 kHz, in
 windows that join without a seam, and the loader for ONNX Runtime under it.
 On Windows a model
