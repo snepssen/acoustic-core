@@ -10,8 +10,8 @@ import PackageDescription
 //
 // Models are not in this package. An app names the file and checks it.
 //
-// Recognition runs on macOS, Linux and Windows. The measurements and SoundTiming use
-// Accelerate: elsewhere they build and hold their portable parts alone.
+// Recognition, Spectrogram and VoiceChannels run on macOS, Linux and Windows. The measurements
+// and SoundTiming use Accelerate: elsewhere they build and hold their portable parts alone.
 let package = Package(
     name: "AcousticCore",
     platforms: [.macOS(.v14)],
