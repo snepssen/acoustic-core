@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+`Spectrogram` and `VoiceChannels`, in `AcousticSignal`. The spectrum of a recording
+frame by frame, with level, change, brightness and, if asked for, pitch. And what one
+voice does every 10 ms: level, low and high part, noisiness, change, brightness, pitch
+and voicing. Both take samples, not files, and run on macOS, Linux and Windows. They
+are Protoke's, with the same numbers.
+
 ## 0.4.0
 
 `SequenceSearch`. Which part of a recording belongs to which sound of a long known

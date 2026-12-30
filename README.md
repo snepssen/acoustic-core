@@ -15,6 +15,10 @@ sounds inside a sung word.
 - `Measurements`: 94 values every 2.5 ms in three window lengths. Level, colour,
   attack, release, change of shape, voicing and pitch.
 - `PitchTrack`: the melody of one voice, 55 to 1140 Hz, every 10 ms.
+- `Spectrogram`, for 0.5.0: which frequencies are in the sound, frame by frame, with
+  level, change, brightness and, if asked for, pitch.
+- `VoiceChannels`, for 0.5.0: what one voice does every 10 ms. Level, low and high part,
+  noisiness, change, brightness, pitch and voicing.
 - `RealTransform` and `AnyLengthTransform`: the transforms under them.
 
 **`PhonemeRecognition`**, for 0.3.0. Which phonemes are heard when: 391 IPA
@@ -84,12 +88,12 @@ never enter this repository. [PROVENANCE.md](PROVENANCE.md) has the rule.
 
 ## Use
 
-macOS 14 or later. Recognition also runs on Linux and Windows.
-Measuring and timing use Accelerate, so elsewhere those two modules build and
-hold their portable parts alone.
+macOS 14 or later. Recognition, `Spectrogram` and `VoiceChannels` also run on Linux
+and Windows. `Measurements`, `PitchTrack` and `SoundTimer` use Accelerate, so elsewhere
+their modules build and hold the portable parts alone.
 
 ```swift
-.package(url: "https://github.com/snepssen/acoustic-core", from: "0.4.0"),
+.package(url: "https://github.com/snepssen/acoustic-core", from: "0.5.0"),
 .product(name: "SoundTiming", package: "acoustic-core"),
 ```
 
