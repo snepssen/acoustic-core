@@ -11,7 +11,7 @@ is not all public.
 | 0.3.0 | The phoneme recogniser and its runtime | `AcousticWindowRunner`, `NativeONNXPhonemeModel`, `ProtokeOnnx`, `COnnxRuntime` | Done. Reading files, checksums, saved answers and the Core ML route stayed in Protoke. Another tool now needs nothing from Protoke |
 | 0.4.0 | Search for a known sequence | `ProtokePhonetics/SequenceAlignment` | Done. A subtitle timer uses it. Protoke still has its own copy, to be compared and dropped |
 | 0.5.0 | Spectrogram and voice channels | `Spectrogram`, `ChannelAnalyser` | Done. Reading files, moving the edges of words and the saved document stayed in Protoke |
-| 0.6.0 | Reading and resampling sound | `ProtokeAudio` | The subtitle timer has its own copy of the Mac's half, so two tools wait for it. The Mac reads with its own frameworks, Linux and Windows with FFmpeg |
+| 0.6.0 | Reading and resampling sound | `ProtokeAudio`, `AnalysisAudio`, subtitle-timer `Sound` | `AudioFiles` uses system decoding on macOS and reads WAV on Linux and Windows. The apps provide FFmpeg fallback. Preserve the existing sample conversion on each path |
 | later | Spectral microscope | Research | It loads a model that may not be passed on, and opens eight fixed songs. It needs the free model and any file. It also has a finer spectrum of its own, with windows of any length and reassignment, which `Spectrogram` does not replace |
 | later | Page for marking sounds by ear | Research | One page out of two |
 | later | Training and scoring | Research | Provenance checks have to come along |
