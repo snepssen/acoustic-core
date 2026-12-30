@@ -10,6 +10,13 @@ sounds inside a sung word.
 
 ## Now
 
+**`AudioFiles`**, for 0.6.0. `AudioDecoder` reads file information and
+PCM, with the system decoder on macOS and a WAV reader on Linux and Windows.
+It can change the sample rate with a windowed-sinc filter and return stereo
+or mono. On macOS, `MonoAudioFile` also reads a time range with the system
+rate converter, averaging the channels before conversion. Applications supply
+their own fallback for files the reader cannot open.
+
 **`AcousticSignal`**, for 0.1.0. Measured, never learned.
 
 - `Measurements`: 94 values every 2.5 ms in three window lengths. Level, colour,
@@ -93,7 +100,7 @@ and Windows. `Measurements`, `PitchTrack` and `SoundTimer` use Accelerate, so el
 their modules build and hold the portable parts alone.
 
 ```swift
-.package(url: "https://github.com/snepssen/acoustic-core", from: "0.5.0"),
+.package(url: "https://github.com/snepssen/acoustic-core", from: "0.6.0"),
 .product(name: "SoundTiming", package: "acoustic-core"),
 ```
 

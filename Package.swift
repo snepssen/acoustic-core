@@ -16,12 +16,15 @@ let package = Package(
     name: "AcousticCore",
     platforms: [.macOS(.v14)],
     products: [
+        .library(name: "AudioFiles", targets: ["AudioFiles"]),
         .library(name: "AcousticSignal", targets: ["AcousticSignal"]),
         .library(name: "ModelRuntime", targets: ["ModelRuntime"]),
         .library(name: "PhonemeRecognition", targets: ["PhonemeRecognition"]),
         .library(name: "SoundTiming", targets: ["SoundTiming"]),
     ],
     targets: [
+        .target(name: "AudioFiles"),
+        .testTarget(name: "AudioFilesTests", dependencies: ["AudioFiles"]),
         // Level, colour, attack, release, voicing and pitch. Measured, never learned.
         .target(name: "AcousticSignal"),
         .testTarget(name: "AcousticSignalTests", dependencies: ["AcousticSignal"]),

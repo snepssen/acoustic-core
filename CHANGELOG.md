@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+`AudioFiles` reads native audio on macOS and PCM WAV files on Linux and
+Windows. It brings over Protoke's sinc rate converter and the macOS mono
+reader shared by Protoke and subtitle-timer. The mono reader can seek and
+convert a range without loading the complete recording.
+
 ## 0.5.0
 
 `Spectrogram` and `VoiceChannels`, in `AcousticSignal`. The spectrum of a recording
